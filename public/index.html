@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arsip Gelap Tracker</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#1b0c0f"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1b0c0f;--panel:#2a1318;--up:#3a1b21;--line:#54303a;--ink:#f6ebe8;--soft:#c9aeb0;--red:#e8414b;--hit:#fff;--ok:#8fd6a8;--part:#93c3f2;--wait:#f3cf7a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--up);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:500}
+button:hover,.btn:hover{border-color:var(--soft)}button:disabled{opacity:.5;cursor:wait}
+.main{background:var(--red);border-color:var(--red);color:#1b0508;font-weight:600}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+input,textarea,select{width:100%;min-height:44px;padding:9px 12px;background:#160a0c;border:1px solid var(--line);border-radius:6px}
+textarea{resize:vertical;line-height:1.5}
+a{color:var(--ink)}.soft{color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wrap{max-width:1240px;margin:auto;padding:20px max(16px,3vw) 90px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>#masuk{max-width:380px;margin:14vh auto 0;padding:0 16px}#masuk h1{margin-bottom:18px}#masuk button{width:100%;margin-top:12px}#masuk p{min-height:24px;color:#ff9aa0}</style>
+<form id="masuk" hidden><h1>Arsip Gelap Tracker</h1><label for="sandi">Sandi</label><input id="sandi" type="password" autocomplete="current-password" required><button class="main">Masuk</button><p id="salah" role="alert"></p></form>
+<div class="wrap" id="app" hidden>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:34px}#sync{font-size:14px}
+</style>
+<header><div><h1>Arsip Gelap Tracker</h1><div id="sync" class="soft" role="status">Memuat…</div></div>
+<div class="row"><a class="btn" id="sheet" target="_blank" rel="noopener">Buka Sheets</a><button id="reload">Muat ulang</button><button id="keluar">Keluar</button><button class="main" id="add">Episode baru</button></div></header>
+<style>
+#msg{background:var(--up);border:1px solid var(--red);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.cols{display:grid;gap:20px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}#det{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+#det{background:var(--panel);border-radius:10px;padding:clamp(16px,3vw,26px)}
+#det h2{font-size:clamp(27px,4vw,36px);margin:6px 0 16px}
+.tag{font-size:14px;font-weight:600;white-space:nowrap}.up{color:var(--ok)}.part{color:var(--part)}.ready{color:var(--wait)}.no{color:var(--soft)}
+.cap{white-space:pre-wrap;overflow-wrap:anywhere;background:#160a0c;border-radius:8px;padding:14px 16px;margin:0 0 10px}
+.cap b{font-weight:500;color:#ff9aa0}
+.wide{width:100%;font-size:18px;min-height:52px}
+.sub{font-weight:600;margin:22px 0 8px}
+.plats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plats button{justify-content:flex-start;min-height:60px;text-align:left;padding:8px 12px}
+.plats i{flex:none;width:24px;height:24px;border:2px solid var(--soft);border-radius:5px;display:grid;place-items:center}
+.plats small{display:block;font-size:13px;color:var(--soft);line-height:1.3;font-weight:400}
+.plats [aria-pressed=true]{background:#17402a;border-color:#2f7a50}.plats [aria-pressed=true] i{background:var(--ok);border-color:var(--ok)}
+.plats svg{display:none}.plats [aria-pressed=true] svg{display:block}
+label{display:block;font-weight:500;margin:14px 0 4px}.hint{font-size:14px;color:var(--soft);margin:4px 0}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+</style>
+<div id="msg" hidden></div>
+<div class="cols"><section id="det" aria-label="Detail episode"><p class="soft">Memuat episode…</p></section>
+<style>
+#q{margin-bottom:10px}#chips{margin-bottom:12px}#chips button{padding:6px 12px;font-size:15px}
+#chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#list{list-style:none;margin:0;padding:0}#list button{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;text-align:left;justify-content:stretch;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 8px;font-weight:400}
+#list button:hover{background:var(--panel)}#list [aria-current=true]{background:var(--up)}
+#list .n{font:600 22px/1 "Barlow Condensed",sans-serif;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 8px 6px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 32px);font-weight:500;min-height:48px}
+#toast button{background:none;border:0;color:#a3121d;font-weight:600;padding:8px}
+</style>
+<section aria-label="Daftar episode"><input id="q" type="search" placeholder="Cari judul, ID, atau hashtag" aria-label="Cari episode"><div id="chips" class="row"></div><ul id="list"></ul></section></div></div>
+<div id="toast" role="status" hidden><span></span><button hidden></button></div>
+<script>
+{
+const SID='1KLVi_nQCyX2WoDZ26eVUuHN-uviosSW1Jz8peG1v9p0',REPO='https://github.com/yogahd-hub/arsip-gelap-v2/releases';
+const KEYS=['no','id','judul','_status','tgl','video','TikTok','Instagram','YouTube','Facebook','yt','caption','hashtag','catatan','linkVideo','linkTikTok','linkInstagram','linkYouTube','linkFacebook'];
+const PL=['TikTok','Instagram','YouTube','Facebook'];
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const FILT=[['all','Semua'],['ready','Siap upload'],['part','Sebagian'],['up','Uploaded'],['no','Belum siap']];
+let rows=[],loaded=false,busy=0,nas={},S={sel:null,q:'',f:'all',mode:'view',d:{}};
+$('sheet').href='https://docs.google.com/spreadsheets/d/'+SID+'/edit';
+
+const today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const tgl=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);return m?+m[3]+' '+'Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des'.split(' ')[m[2]-1]+' '+m[1]:s};
+const stat=r=>{const n=PL.filter(p=>r[p]).length;return n===4?['up','Uploaded']:n?['part','Sebagian '+n+'/4']:r.video!=='Siap'?['no','Belum render']:!r.caption?['no','Butuh caption']:['ready','Siap upload']};
+const full=r=>[r.caption,r.hashtag].filter(Boolean).join('\n\n');
+const nextUp=(not)=>rows.find(r=>r.id!==not&&['ready','part'].includes(stat(r)[0]));
+const cur=()=>rows.find(r=>r.id===S.sel);
+
+/*PARSE*/
+function parseGem(t){
+  t=t.replace(/\r/g,'');
+  const m=/^\s*(?:=+\s*PAKET UPLOAD.*|-+\s*CAPTION\b.*)$/im.exec(t);
+  const naskah=(m?t.slice(0,m.index):t).trim(),pk=m?t.slice(m.index+m[0].length).replace(/^\s*=+\s*SELESAI\s*=+[\s\S]*$/im,''):'';
+  const sec=n=>{const x=new RegExp('^\\s*\\[?'+n+'\\]?\\s*:?\\s*\\n([\\s\\S]*?)(?=^\\s*\\[(?:JUDUL YOUTUBE|CAPTION|HASHTAG)\\]|(?![\\s\\S]))','im').exec(pk);return x?x[1].trim():''};
+  let judul=((/judul\s*(?:&|dan)?\s*(?:cover|sampul)?\s*:\s*(.+)/i.exec(naskah)||[])[1]||'').trim();
+  if(judul&&judul===judul.toUpperCase())judul=judul.toLowerCase().replace(/(^|[\s"(])(\S)/g,(a,b,c)=>b+c.toUpperCase());
+  const tags=(pk.match(/#[\p{L}\p{N}_]+/gu)||[]);
+  let caption=/\[CAPTION\]/i.test(pk)?sec('CAPTION'):pk;
+  caption=caption.split('\n').filter(l=>!/^\s*#[\p{L}\p{N}_]+/u.test(l)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  const yt=sec('JUDUL YOUTUBE').split('\n')[0]||judul;
+  if(yt.toLowerCase()===judul.toLowerCase())judul=yt;
+  const stop=new Set('kenapa jangan aku yang di ke dari dan tapi pernah selalu sering cuma buat ini itu kamu saat pada'.split(' '));
+  const id=judul.toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w&&!stop.has(w)).slice(0,3).join('_');
+  return{judul,id,yt,caption,hashtag:[...new Set(tags)].join(' '),naskah};
+}
+/*END*/
+
+function toast(t,act,fn){const e=$('toast'),b=e.lastChild;e.firstChild.textContent=t;b.hidden=!act;b.textContent=act||'';b.onclick=()=>{e.hidden=true;fn()};e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,act?8000:3000)}
+function msg(t){$('msg').hidden=!t;$('msg').textContent=t||''}
+const why=e=>e?.message||'Terjadi kesalahan.';
+async function api(path,body){
+  let r,d;
+  try{r=await fetch('/api/'+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{signal:AbortSignal.timeout(35000)})}catch{throw Error('Tidak bisa terhubung ke server. Cek internet, lalu tekan Muat ulang.')}
+  try{d=await r.json()}catch{throw Error('Jawaban server tidak terbaca. Coba Muat ulang.')}
+  if(r.status===401&&path!=='login'){layar(false);throw Error(d.error)}
+  if(!r.ok)throw Error(d.error||'Terjadi kesalahan.');return d;
+}
+function layar(ok){$('masuk').hidden=ok;$('app').hidden=!ok;if(!ok)$('sandi').focus()}
+function take(d){
+  if(busy)return;
+  rows=(d.rows||[]).slice(1).map(a=>{const o={};KEYS.forEach((k,j)=>o[k]=String(a[j]??'').trim());return o}).filter(r=>r.id);
+  loaded=true;msg('');const at=new Date;$('sync').textContent='Tersambung ke Google Sheets, diperbarui '+String(at.getHours()).padStart(2,'0')+'.'+String(at.getMinutes()).padStart(2,'0');
+  if(S.mode!=='new'&&!cur())S.sel=(nextUp()||rows[0])?.id;
+  list();if(S.mode==='view')detail();
+}
+function fail(e){$('sync').textContent=loaded?'Data terakhir masih ditampilkan':'Belum tersambung';msg(why(e));if(!loaded&&S.mode==='view')$('det').innerHTML='<p class="soft">Data episode muncul di sini setelah tersambung.</p>'}
+async function refresh(){try{const d=await api('episode');layar(true);take(d)}catch(e){if($('masuk').hidden)layar(true);fail(e)}}
+let chain=Promise.resolve();
+function save(id,ch){ /* tampil dulu, lalu tulis ke Sheets */
+  const r=rows.find(x=>x.id===id),old={};for(const k in ch){old[k]=r[k];r[k]=ch[k]}
+  busy++;$('sync').textContent='Menyimpan…';list();if(S.mode==='view')detail();
+  const p=chain.then(()=>api('ubah',{id,isi:ch})).then(()=>true,e=>{Object.assign(rows.find(x=>x.id===id)||{},old);msg('Perubahan belum tersimpan. '+why(e));return false})
+  .then(async ok=>{busy--;if(!busy){if(ok)await refresh();else{$('sync').textContent='Belum tersimpan';list();if(S.mode==='view')detail()}}return ok});
+  chain=p;return p;
+}
+async function copy(t,what){try{await navigator.clipboard.writeText(t);toast(what+' disalin')}catch{toast('Gagal menyalin. Pilih teksnya lalu salin manual.')}}
+
+function list(){
+  const c={all:rows.length};rows.forEach(r=>{const k=stat(r)[0];c[k]=(c[k]||0)+1});
+  $('chips').innerHTML=FILT.map(([k,l])=>`<button data-f="${k}" aria-pressed="${S.f===k}">${l} ${c[k]||0}</button>`).join('');
+  const q=S.q.toLowerCase(),v=rows.filter(r=>(S.f==='all'||stat(r)[0]===S.f)&&(r.judul+' '+r.id+' '+r.hashtag).toLowerCase().includes(q));
+  $('list').innerHTML=v.map(r=>{const s=stat(r);return`<li><button data-id="${esc(r.id)}" aria-current="${S.mode!=='new'&&r.id===S.sel}"><span class="n">${esc(r.no)}</span><span>${esc(r.judul)}</span><span class="tag ${s[0]}">${s[1]}</span></button></li>`}).join('')||(loaded?'<li class="soft">Tidak ada episode yang cocok.</li>':'');
+}
+const TICK='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0d2417" stroke-width="3" aria-hidden="true"><path d="M2 8.5 6.2 13 14 3.5"/></svg>';
+function detail(){
+  const r=cur(),D=$('det');if(S.mode==='new')return formNew();if(!r)return;if(S.mode==='edit')return formEdit(r);
+  const s=stat(r),nx=nextUp(r.id),open=D.querySelector('details')?.open&&D.dataset.id===r.id;D.dataset.id=r.id;
+  const vid=r.linkVideo||(r.no==='1'&&r.id==='pamali_magrib'?'':REPO+'?q='+encodeURIComponent(r.id)+'&expanded=true');
+  D.innerHTML=`<div class="row"><span class="tag ${s[0]}">${s[1]}</span><span class="soft">Episode ${esc(r.no)}${r.tgl?', dibuat '+esc(tgl(r.tgl)):''}</span></div>
+<h2>${esc(r.judul)}</h2>
+${r.caption||r.hashtag?`<p class="cap">${esc(r.caption)}\n\n<b>${esc(r.hashtag)}</b></p><button class="main wide" data-c="full">Salin caption + hashtag</button>`:'<p class="cap soft">Caption belum ada. Tekan Ubah untuk menempelkannya.</p>'}
+<div class="row" style="margin-top:8px"><button data-c="yt">Salin judul YouTube</button>${/^https:\/\//.test(vid)?`<a class="btn" href="${esc(vid)}" target="_blank" rel="noopener">Buka video</a>`:''}<button data-a="edit">Ubah</button></div>
+<div class="sub">Sudah tayang di mana?</div>
+<div class="plats">${PL.map(p=>`<button data-p="${p}" aria-pressed="${!!r[p]}"><i>${TICK}</i><span>${p}<small>${r[p]?esc(tgl(r[p])):'Belum'}</small></span></button>`).join('')}</div>
+${PL.some(p=>/^https:\/\//.test(r['link'+p]))?`<p class="row">${PL.filter(p=>/^https:\/\//.test(r['link'+p])).map(p=>`<a href="${esc(r['link'+p])}" target="_blank" rel="noopener">Postingan ${p}</a>`).join('')}</p>`:''}
+${r.video!=='Siap'?'<button class="wide" style="margin-top:14px" data-a="siap">Tandai video sudah jadi</button>':''}
+${r.catatan?`<p class="hint">Catatan: ${esc(r.catatan)}</p>`:''}
+${nx?`<button class="wide" style="margin-top:14px;font-size:16px;font-weight:500" data-go="${esc(nx.id)}">Lanjut ke episode ${esc(nx.no)}</button>`:''}
+<details ${open?'open':''}><summary>Naskah</summary><div id="nas"></div></details>`;
+  const d=D.querySelector('details'),fill=()=>{if(d.open)naskah(r.id)};d.addEventListener('toggle',fill);if(open)fill();
+}
+async function naskah(id){
+  const put=h=>{const e=$('nas');if(e&&S.sel===id)e.innerHTML=h};
+  if(nas[id]==null){put('<p class="soft">Memuat naskah…</p>');try{nas[id]=(await api('naskah?id='+encodeURIComponent(id))).naskah||''}catch(e){put('<p class="soft">'+esc(why(e))+'</p>');return}}
+  put(nas[id]?`<button data-c="nas">Salin naskah</button><p class="cap" style="margin-top:8px">${esc(nas[id])}</p>`:'<p class="soft">Naskah belum ada di Sheets.</p>');
+}
+const F=(k,l,o={})=>{const v=esc(S.d[k]??'');return`<label for="f-${k}">${l}</label>`+(o.sel?`<select id="f-${k}" data-k="${k}">${o.sel.map(x=>`<option ${x===S.d[k]?'selected':''}>${x}</option>`).join('')}</select>`:o.n?`<textarea id="f-${k}" data-k="${k}" rows="${o.n}">${v}</textarea>`:`<input id="f-${k}" data-k="${k}" type="${o.t||'text'}" value="${v}">`)+`<p class="hint" id="h-${k}"></p>`};
+function hints(){
+  const n=(S.d.hashtag?.match(/#/g)||[]).length,y=(S.d.yt||'').length,h=(k,t)=>{const e=$('h-'+k);if(e)e.textContent=t};
+  h('hashtag',n>5?n+' hashtag. Instagram dan TikTok hanya menerima 5.':n+' dari 5 hashtag');h('yt',y>100?y+' karakter. YouTube hanya menerima 100.':y+' dari 100 karakter');
+}
+function formEdit(r){
+  $('det').innerHTML=`<h2>Ubah episode ${esc(r.no)}</h2>${F('judul','Judul')}${F('yt','Judul YouTube')}${F('caption','Caption',{n:7})}${F('hashtag','Hashtag',{n:2})}${F('video','Video',{sel:['Siap','Belum render']})}
+<details><summary>Tanggal tayang dan link postingan</summary>${PL.map(p=>F(p,p+', tanggal tayang',{t:/^(\d{4}-\d\d-\d\d)?$/.test(S.d[p]??'')?'date':'text'})+F('link'+p,p+', link postingan',{t:'url'})).join('')}${F('linkVideo','Link video (kosongkan untuk memakai GitHub Releases)',{t:'url'})}</details>
+${F('catatan','Catatan')}<div class="row"><button class="main" data-a="saveEdit">Simpan ke Sheets</button><button data-a="cancel">Batal</button></div>`;hints();
+}
+function formNew(){
+  $('det').innerHTML=`<h2>Episode baru</h2>${F('raw','Tempel seluruh jawaban Gemini',{n:7})}
+${F('judul','Judul')}${F('id','ID (huruf kecil dan garis bawah, samakan dengan ID di repo)')}${F('yt','Judul YouTube')}${F('caption','Caption',{n:6})}${F('hashtag','Hashtag',{n:2})}${F('video','Video',{sel:['Belum render','Siap']})}
+<div class="row"><button class="main" data-a="saveNew">Simpan ke Sheets</button><button data-c="prod">Salin naskah untuk produksi</button><button data-a="cancel">Batal</button></div>`;hints();
+}
+async function saveNew(b){
+  const d=S.d,id=(d.id||'').trim();
+  if(!d.judul?.trim()||!id)return msg('Judul dan ID harus diisi dulu.');
+  if(!/^[a-z0-9_]+$/.test(id))return msg('ID hanya boleh berisi huruf kecil, angka, dan garis bawah.');
+  if(!loaded)return msg('Sheets belum tersambung, jadi episode belum bisa disimpan.');
+  b.disabled=true;msg('');busy++;let ok=false;
+  try{
+    await api('baru',{isi:{id,judul:d.judul,yt:d.yt,caption:d.caption,hashtag:d.hashtag,video:d.video,naskah:parseGem(d.raw||'').naskah}});ok=true;
+  }catch(e){msg('Episode belum tersimpan. '+why(e))}
+  busy--;b.disabled=false;
+  if(ok){S.mode='view';S.sel=id;S.d={};await refresh();toast('Episode tersimpan di Sheets')}
+}
+function go(id){S.mode='view';S.sel=id;S.d={};msg('');list();detail();$('det').scrollTop=0;if(innerWidth<900)$('det').scrollIntoView({block:'start'})}
+
+document.addEventListener('input',e=>{
+  const t=e.target,k=t.dataset.k;if(t.id==='q'){S.q=t.value;list();return}if(!k)return;S.d[k]=t.value;
+  if(k==='raw'){const p=parseGem(t.value);for(const x of['judul','id','yt','caption','hashtag'])if(p[x]){S.d[x]=p[x];$('f-'+x).value=p[x]}}
+  hints();
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const{f,id,c,p,a,go:g}=b.dataset,r=cur();
+  if(b.id==='reload'){$('sync').textContent='Memuat ulang…';msg('');return refresh()}
+  if(b.id==='keluar'){await api('logout',{}).catch(()=>{});rows=[];nas={};loaded=false;S={sel:null,q:'',f:'all',mode:'view',d:{}};return layar(false)}
+  if(b.id==='add'){S.mode='new';S.d={video:'Belum render'};msg('');list();detail();$('det').scrollIntoView({block:'start'});$('f-raw').focus();return}
+  if(f){S.f=f;return list()}if(id)return go(id);if(g)return go(g);
+  if(c==='full')return copy(full(r),'Caption + hashtag');if(c==='yt')return copy(r.yt||r.judul,'Judul YouTube');if(c==='nas')return copy(nas[r.id],'Naskah');
+  if(c==='prod'){const n=parseGem(S.d.raw||'').naskah;return n?copy(n,'Naskah tanpa caption'):toast('Tempel dulu jawaban Gemini')}
+  if(p){const old=r[p],i=r.id;save(i,{[p]:old?'':today()});return toast(old?p+' ditandai belum tayang':p+' ditandai tayang','Urungkan',()=>save(i,{[p]:old}))}
+  if(a==='siap')return save(r.id,{video:'Siap'});
+  if(a==='edit'){S.mode='edit';S.d={};KEYS.slice(2).forEach(k=>S.d[k]=r[k]);S.d.video=r.video==='Siap'?'Siap':'Belum render';return detail()}
+  if(a==='cancel'){S.mode='view';S.d={};msg('');if(!cur())S.sel=(nextUp()||rows[0])?.id;list();return detail()}
+  if(a==='saveEdit'){const ch={};for(const k in S.d)if(k[0]!=='_'&&S.d[k].trim()!==r[k])ch[k]=S.d[k].trim();
+    if('judul'in ch&&!ch.judul)return msg('Judul tidak boleh kosong.');
+    if(!Object.keys(ch).length){S.mode='view';return detail()}
+    const d={...S.d};S.mode='view';if(await save(r.id,ch))toast('Tersimpan di Sheets');else if(S.mode==='view'&&S.sel===r.id){S.mode='edit';S.d=d;detail()}return}
+  if(a==='saveNew')return saveNew(b);
+});
+$('masuk').addEventListener('submit',async e=>{
+  e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('salah').textContent='';
+  try{await api('login',{sandi:$('sandi').value});$('sandi').value='';layar(true);await refresh()}catch(x){$('salah').textContent=why(x)}
+  b.disabled=false;
+});
+setInterval(()=>{if(!document.hidden&&!$('app').hidden&&!busy)refresh()},60000);
+refresh();
+}
+</script></body></html>
