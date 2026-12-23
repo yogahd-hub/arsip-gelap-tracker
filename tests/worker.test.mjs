@@ -19,4 +19,6 @@ assert.equal((await p('/api/naskah?id=satu'))[1].naskah, 'S01 naskah');
 assert.equal((await p('/api/baru', { isi: { id: 'dua', judul: 'x' } }))[0], 400);
 assert.equal((await p('/api/baru', { isi: { id: 'tiga', judul: 'Tiga', caption: 'C', naskah: 'N' } }))[0], 200); assert.deepEqual([g[3][0], g[3][1], g[3][3], g[3][5], g[3][19]], ['3', 'tiga', 'RUMUS', 'Belum render', 'N']);
 assert.match((await p('/api/episode', null, {}, { ...env, SCRIPT_TOKEN: 'beda' }))[1].error, /masuk/);
+assert.match((await p('/api/episode', null, {}, { ...env, SANDI: ' ' }))[1].error, /: SANDI\. /);
+assert.match((await p('/api/episode', null, {}, { ...env, SCRIPT_URL: 'https://script.google.com/x/dev' }))[1].error, /exec/);
 server.close(); console.log('Semua uji lolos');

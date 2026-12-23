@@ -29,7 +29,11 @@ export default {
   async fetch(req, env) {
     const u = new URL(req.url);
     if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
-    if (!env.SCRIPT_URL || !env.SCRIPT_TOKEN || !env.SANDI) return json({ error: 'Pengaturan Cloudflare belum lengkap: isi SCRIPT_URL, SCRIPT_TOKEN, dan SANDI.' }, 500);
+    const { ASSETS } = env, kunci = ['SCRIPT_URL', 'SCRIPT_TOKEN', 'SANDI'];
+    env = { ASSETS, ...Object.fromEntries(kunci.map(k => [k, String(env[k] ?? '').trim()])) }; // buang spasi yang ikut tersalin
+    const kurang = kunci.filter(k => !env[k]);
+    if (kurang.length) return json({ error: 'Belum terbaca di Cloudflare: ' + kurang.join(', ') + '. Isi di Settings > Variables and Secrets milik Worker ini, lalu tekan Deploy.' }, 500);
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(env.SCRIPT_URL) && !/^http:\/\/127\.0\.0\.1:/.test(env.SCRIPT_URL)) return json({ error: 'SCRIPT_URL salah. Harus diawali https://script.google.com/ dan berakhiran /exec.' }, 500);
     if (env.SANDI.length < 8) return json({ error: 'SANDI di Cloudflare terlalu pendek. Minimal 8 karakter.' }, 500);
     const rute = req.method + ' ' + u.pathname;
     // tolak perintah tulis yang dikirim dari situs lain
